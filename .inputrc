@@ -1,0 +1,5 @@
+# Cowlsly Labs mobile shell completion v2
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set completion-map-case on
+set mark-symlinked-directories on

@@ -1,0 +1,39 @@
+{
+  "name": "Cowlsly Labs • .DotFiles • Mobile v2",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "editor.fontSize": 20,
+        "terminal.integrated.fontSize": 20,
+        "window.zoomLevel": 0.5,
+        "editor.wordWrap": "on",
+        "editor.minimap.enabled": false,
+        "editor.stickyScroll.enabled": false,
+        "editor.scrollBeyondLastLine": false,
+        "editor.bracketPairColorization.enabled": true,
+        "breadcrumbs.enabled": false,
+        "workbench.startupEditor": "none",
+        "workbench.editor.enablePreview": false,
+        "files.autoSave": "afterDelay",
+        "files.autoSaveDelay": 1800,
+        "terminal.integrated.scrollback": 8000,
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "git.autofetch": false,
+        "telemetry.telemetryLevel": "off",
+        "terminal.integrated.lineHeight": 1.2,
+        "workbench.editor.showTabs": "single",
+        "workbench.panel.defaultLocation": "bottom",
+        "diffEditor.renderSideBySide": false,
+        "terminal.integrated.tabs.enabled": false,
+        "terminal.integrated.copyOnSelection": false
+      },
+      "extensions": []
+    }
+  },
+  "postCreateCommand": "git --version && node --version && gh --version",
+  "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json"
+}

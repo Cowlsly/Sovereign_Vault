@@ -1,0 +1,50 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+service-account*.json
+*service-account-key*.json
+credentials.json
+secrets/
+local.properties
+# Android / tooling
+.gradle/
+**/build/
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+# Generic build outputs
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Cowlsly DotFiles additional exclusions
+*credentials*.json
+*token*.json
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.cache/
+*.swp
+Thumbs.db
+.vscode/
+*.py[cod]
+venv/
+dist/
+*.tmp
+.everloom-cache/
+!.env.example

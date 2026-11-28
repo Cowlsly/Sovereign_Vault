@@ -1,0 +1,21 @@
+name: Template integrity check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify required template files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in README.md AGENTS.md LICENSE SECURITY.md CONTRIBUTING.md THIRD_PARTY_NOTICES.md READTHIS1ST.md docs/standards/document-presentation-v1.md; do
+            test -s "$f"
+          done
+          echo 'Template files present; this is not a product build or security audit.'
