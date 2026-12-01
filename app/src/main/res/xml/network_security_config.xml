@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Allow cleartext for local development (Termux, Shizuku) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain> <!-- Android emulator host -->
+    </domain-config>
+    
+    <!-- Enforce HTTPS for all external connections -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    
+    <!-- Google Cloud APIs - pin certificates -->
+    <domain-config>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">googleusercontent.com</domain>
+        <domain includeSubdomains="true">gstatic.com</domain>
+        <pin-set expiration="2027-01-01">
+            <pin algorithm="SHA-256">GWSMoPZWhSpQr0w5P+qO2r1Vz8XKZrW8u6yJvQZqK4k=</pin>
+            <pin algorithm="SHA-256">b2vZfzL3WfZfzL3WfZfzL3WfZfzL3WfZfzL3WfZfzL3W=</pin>
+        </pin-set>
+    </domain-config>
+    
+    <!-- AWS APIs -->
+    <domain-config>
+        <domain includeSubdomains="true">amazonaws.com</domain>
+        <pin-set expiration="2027-01-01">
+            <pin algorithm="SHA-256">AWS_PIN_1</pin>
+            <pin algorithm="SHA-256">AWS_PIN_2</pin>
+        </pin-set>
+    </domain-config>
+    
+    <!-- GitHub APIs -->
+    <domain-config>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <pin-set expiration="2027-01-01">
+            <pin algorithm="SHA-256">GITHUB_PIN_1</pin>
+        </pin-set>
+    </domain-config>
+    
+    <!-- Cloudflare APIs -->
+    <domain-config>
+        <domain includeSubdomains="true">cloudflare.com</domain>
+        <domain includeSubdomains="true">cloudflareclient.com</domain>
+        <pin-set expiration="2027-01-01">
+            <pin algorithm="SHA-256">CLOUDFLARE_PIN_1</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>

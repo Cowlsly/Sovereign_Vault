@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme using Material3 and Cowlsly branding -->
+    <style name="Theme.SovereignVault" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/md_theme_primary</item>
+        <item name="colorPrimaryVariant">@color/md_theme_primaryContainer</item>
+        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
+
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">@color/md_theme_secondary</item>
+        <item name="colorSecondaryVariant">@color/md_theme_secondaryContainer</item>
+        <item name="colorOnSecondary">@color/md_theme_onSecondary</item>
+
+        <!-- Tertiary brand color -->
+        <item name="colorTertiary">@color/md_theme_tertiary</item>
+        <item name="colorTertiaryVariant">@color/md_theme_tertiaryContainer</item>
+        <item name="colorOnTertiary">@color/md_theme_onTertiary</item>
+
+        <!-- Background and surface colors -->
+        <item name="android:colorBackground">@color/md_theme_background</item>
+        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+
+        <!-- Error color -->
+        <item name="colorError">@color/md_theme_error</item>
+        <item name="colorOnError">@color/md_theme_onError</item>
+
+        <!-- Status bar and navigation bar -->
+        <item name="android:statusBarColor">@color/md_theme_background</item>
+        <item name="android:navigationBarColor">@color/md_theme_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+
+        <!-- Typography -->
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.SovereignVault.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.SovereignVault.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.SovereignVault.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.SovereignVault.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.SovereignVault.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.SovereignVault.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.SovereignVault.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.SovereignVault.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.SovereignVault.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.SovereignVault.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.SovereignVault.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.SovereignVault.LabelSmall</item>
+    </style>
+
+    <!-- Splash screen theme -->
+    <style name="Theme.SovereignVault.Splash" parent="Theme.SovereignVault">
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <!-- Transparent theme for OAuth2 callback -->
+    <style name="Theme.SovereignVault.Transparent" parent="Theme.SovereignVault">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <!-- Typography styles -->
+    <style name="TextAppearance.SovereignVault.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textColor">@color/md_theme_onBackground</item>
+        <item name="fontFamily">@font/cowlsly_headline</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textColor">@color/md_theme_onBackground</item>
+        <item name="fontFamily">@font/cowlsly_headline</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/md_theme_onBackground</item>
+        <item name="fontFamily">@font/cowlsly_headline</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="fontFamily">@font/cowlsly_title</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="fontFamily">@font/cowlsly_title</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
+        <item name="fontFamily">@font/cowlsly_title</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="fontFamily">@font/cowlsly_body</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="fontFamily">@font/cowlsly_body</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
+        <item name="fontFamily">@font/cowlsly_body</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="fontFamily">@font/cowlsly_label</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="fontFamily">@font/cowlsly_label</item>
+    </style>
+
+    <style name="TextAppearance.SovereignVault.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
+        <item name="fontFamily">@font/cowlsly_label</item>
+    </style>
+
+    <!-- Custom button styles -->
+    <style name="Widget.SovereignVault.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/md_theme_primary</item>
+        <item name="rippleColor">@color/md_theme_onPrimary</item>
+        <item name="android:textColor">@color/md_theme_onPrimary</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.SovereignVault.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/md_theme_secondary</item>
+        <item name="rippleColor">@color/md_theme_secondary</item>
+        <item name="android:textColor">@color/md_theme_secondary</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Widget.SovereignVault.Button.Tertiary" parent="Widget.Material3.Button.TextButton">
+        <item name="rippleColor">@color/md_theme_tertiary</item>
+        <item name="android:textColor">@color/md_theme_tertiary</item>
+    </style>
+
+    <style name="Widget.SovereignVault.Button.Emergency" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/md_theme_error</item>
+        <item name="rippleColor">@color/md_theme_onError</item>
+        <item name="android:textColor">@color/md_theme_onError</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+</resources>

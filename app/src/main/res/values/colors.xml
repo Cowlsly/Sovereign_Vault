@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cowlsly Labs Brand Colors - Approved from Asset Studio -->
+    <!-- Primary palette -->
+    <color name="cowlsly_charcoal">#17191F</color>
+    <color name="cowlsly_ruby">#C90016</color>
+    <color name="cowlsly_emerald">#00A86B</color>
+    <color name="cowlsly_mother_of_pearl">#F7F7F5</color>
+
+    <!-- Semantic color roles for Material3 -->
+    <color name="md_theme_primary">@color/cowlsly_ruby</color>
+    <color name="md_theme_onPrimary">@color/cowlsly_mother_of_pearl</color>
+    <color name="md_theme_primaryContainer">#E84D4D</color>
+    <color name="md_theme_onPrimaryContainer">@color/cowlsly_charcoal</color>
+
+    <color name="md_theme_secondary">@color/cowlsly_emerald</color>
+    <color name="md_theme_onSecondary">@color/cowlsly_charcoal</color>
+    <color name="md_theme_secondaryContainer">#4DE8A0</color>
+    <color name="md_theme_onSecondaryContainer">@color/cowlsly_charcoal</color>
+
+    <color name="md_theme_tertiary">@color/cowlsly_mother_of_pearl</color>
+    <color name="md_theme_onTertiary">@color/cowlsly_charcoal</color>
+    <color name="md_theme_tertiaryContainer">@color/cowlsly_charcoal</color>
+    <color name="md_theme_onTertiaryContainer">@color/cowlsly_mother_of_pearl</color>
+
+    <color name="md_theme_background">@color/cowlsly_charcoal</color>
+    <color name="md_theme_onBackground">@color/cowlsly_mother_of_pearl</color>
+    <color name="md_theme_surface">#1E2026</color>
+    <color name="md_theme_onSurface">@color/cowlsly_mother_of_pearl</color>
+    <color name="md_theme_surfaceVariant">#2A2D33</color>
+    <color name="md_theme_onSurfaceVariant">#B8B8B5</color>
+
+    <color name="md_theme_outline">#4A4D53</color>
+    <color name="md_theme_outlineVariant">#3A3D43</color>
+    <color name="md_theme_inverseSurface">@color/cowlsly_mother_of_pearl</color>
+    <color name="md_theme_inverseOnSurface">@color/cowlsly_charcoal</color>
+    <color name="md_theme_inversePrimary">@color/cowlsly_ruby</color>
+
+    <color name="md_theme_error">#FF6B6B</color>
+    <color name="md_theme_onError">@color/cowlsly_charcoal</color>
+    <color name="md_theme_errorContainer">#93000A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_scrim">@color/cowlsly_charcoal</color>
+    <color name="md_theme_shadow">#000000</color>
+
+    <!-- Surface elevations -->
+    <color name="md_theme_surfaceDim">@color/cowlsly_charcoal</color>
+    <color name="md_theme_surfaceBright">#2A2D33</color>
+    <color name="md_theme_surfaceContainerLow">#1E2026</color>
+    <color name="md_theme_surfaceContainer">#212329</color>
+    <color name="md_theme_surfaceContainerHigh">#2A2D33</color>
+    <color name="md_theme_surfaceContainerHighest">#33363C</color>
+</resources>
