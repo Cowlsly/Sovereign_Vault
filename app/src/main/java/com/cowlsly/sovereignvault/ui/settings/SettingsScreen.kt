@@ -116,8 +116,8 @@ fun SettingsScreen(
             }
             item {
                 AdvancedCard(
-                    onExportData = { /* TODO */ },
-                    onImportData = { /* TODO */ }
+                    onExportData = { viewModel.exportAllData() },
+                    onImportData = { /* Import not yet implemented */ }
                 )
             }
 
@@ -282,7 +282,9 @@ fun BiometricCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?)
                 }
                 androidx.compose.material3.Switch(
                     checked = config?.biometricEnabled ?: true,
-                    onCheckedChange = { /* TODO: Update config */ }
+                    onCheckedChange = { enabled ->
+                        viewModel.updateIdentityConfig((config ?: viewModel.identityConfig.value)?.copy(biometricEnabled = enabled) ?: return@Switch)
+                    }
                 )
             }
             
@@ -299,7 +301,9 @@ fun BiometricCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?)
                 }
                 androidx.compose.material3.Switch(
                     checked = config?.requireAuthForSensitive ?: true,
-                    onCheckedChange = { /* TODO */ }
+                    onCheckedChange = { required ->
+                        viewModel.updateIdentityConfig((config ?: viewModel.identityConfig.value)?.copy(requireAuthForSensitive = required) ?: return@Switch)
+                    }
                 )
             }
             
@@ -349,7 +353,9 @@ fun AuditSettingsCard(config: com.cowlsly.sovereignvault.data.model.IdentityConf
                 }
                 androidx.compose.material3.Switch(
                     checked = config?.notificationsEnabled ?: true,
-                    onCheckedChange = { /* TODO */ }
+                    onCheckedChange = { enabled ->
+                        viewModel.updateIdentityConfig((config ?: viewModel.identityConfig.value)?.copy(notificationsEnabled = enabled) ?: return@Switch)
+                    }
                 )
             }
         }
