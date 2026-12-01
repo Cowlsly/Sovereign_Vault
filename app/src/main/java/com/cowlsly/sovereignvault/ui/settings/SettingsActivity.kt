@@ -3,8 +3,8 @@ package com.cowlsly.sovereignvault.ui.settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cowlsly.sovereignvault.ui.theme.Theme.SovereignVaultTheme
+import androidx.activity.viewModels
+import com.cowlsly.sovereignvault.ui.theme.SovereignVaultTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -16,7 +16,7 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             SovereignVaultTheme {
-                SettingsScreen(viewModel = settingsViewModel)
+                SettingsScreen(viewModel = settingsViewModel, onNavigateBack = { finish() })
             }
         }
     }
