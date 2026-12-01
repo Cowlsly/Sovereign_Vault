@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.serialization")
@@ -19,17 +20,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         
-        // Release signing config from environment variables
-        if (System.getenv("KEYSTORE_PATH") != null) {
-            signingConfigs {
-                create("release") {
-                    storeFile = file(System.getenv("KEYSTORE_PATH"))
-                    storePassword = System.getenv("KEYSTORE_PASSWORD")
-                    keyAlias = System.getenv("KEY_ALIAS")
-                    keyPassword = System.getenv("KEY_PASSWORD")
-                }
-            }
-            signingConfig = signingConfigs.getByName("release")
+    }
+
+    // Local debug builds must not require a release signing identity.
+    val releaseSigning = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+        .associateWith { System.getenv(it)?.takeIf { value -> value.isNotBlank() } }
+    require(releaseSigning.values.all { it == null } || releaseSigning.values.all { it != null }) {
+        "Release signing environment is incomplete"
+    }
+    if (releaseSigning.values.all { it != null }) {
+        signingConfigs.create("release") {
+            storeFile = file(requireNotNull(releaseSigning["KEYSTORE_PATH"]))
+            storePassword = releaseSigning["KEYSTORE_PASSWORD"]
+            keyAlias = releaseSigning["KEY_ALIAS"]
+            keyPassword = releaseSigning["KEY_PASSWORD"]
         }
     }
 
@@ -49,7 +53,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -74,9 +78,6 @@ android {
         dataBinding = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
 
     packagingOptions {
         resources {
