@@ -114,6 +114,8 @@
     <queries>
         <package android:name="moe.shizuku.client" />
         <package android:name="com.termux" />
+        <!-- Read-only companion discovery; package visibility is not authentication. -->
+        <package android:name="com.cowlsly.verdrone" />
         <package android:name="com.pcapdroid" />
         <intent>
             <action android:name="android.intent.action.VIEW" />

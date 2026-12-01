@@ -25,7 +25,7 @@ import com.cowlsly.sovereignvault.ui.audit.AuditScreen
 import com.cowlsly.sovereignvault.ui.audit.AuditViewModel
 import com.cowlsly.sovereignvault.ui.settings.SettingsScreen
 import com.cowlsly.sovereignvault.ui.settings.SettingsViewModel
-import com.cowlsly.sovereignvault.ui.theme.Theme.SovereignVaultTheme
+import com.cowlsly.sovereignvault.ui.theme.SovereignVaultTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

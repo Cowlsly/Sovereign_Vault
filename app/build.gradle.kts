@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.serialization")
@@ -19,17 +20,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         
-        // Release signing config from environment variables
-        if (System.getenv("KEYSTORE_PATH") != null) {
-            signingConfigs {
-                create("release") {
-                    storeFile = file(System.getenv("KEYSTORE_PATH"))
-                    storePassword = System.getenv("KEYSTORE_PASSWORD")
-                    keyAlias = System.getenv("KEY_ALIAS")
-                    keyPassword = System.getenv("KEY_PASSWORD")
-                }
-            }
-            signingConfig = signingConfigs.getByName("release")
+    }
+
+    // Local debug builds must not require a release signing identity.
+    val releaseSigning = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+        .associateWith { System.getenv(it)?.takeIf { value -> value.isNotBlank() } }
+    require(releaseSigning.values.all { it == null } || releaseSigning.values.all { it != null }) {
+        "Release signing environment is incomplete"
+    }
+    if (releaseSigning.values.all { it != null }) {
+        signingConfigs.create("release") {
+            storeFile = file(requireNotNull(releaseSigning["KEYSTORE_PATH"]))
+            storePassword = releaseSigning["KEYSTORE_PASSWORD"]
+            keyAlias = releaseSigning["KEY_ALIAS"]
+            keyPassword = releaseSigning["KEY_PASSWORD"]
         }
     }
 
@@ -49,7 +53,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -74,9 +78,6 @@ android {
         dataBinding = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
 
     packagingOptions {
         resources {
@@ -87,12 +88,6 @@ android {
         }
     }
 
-    // KSP configuration
-    ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
-        arg("hilt.disableUnusedModulesCheck", "true")
-        arg("kotlinx.serialization.ignoreUnknownKeys", "true")
-    }
 }
 
 dependencies {
@@ -107,6 +102,7 @@ dependencies {
     implementation("androidx.core:core-ktx:$core_ktx_version")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:$lifecycle_version")
     implementation("androidx.activity:activity-ktx:$activity_version")
     implementation("androidx.activity:activity-compose:$activity_version")
@@ -120,7 +116,6 @@ dependencies {
     // ============================================================
     val compose_bom_version = "2024.12.01"
     val material3_version = "1.3.1"
-    val material_icons_version = "1.3.1"
     
     implementation(platform("androidx.compose:compose-bom:$compose_bom_version"))
     implementation("androidx.compose.ui:ui")
@@ -129,7 +124,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-util")
     implementation("androidx.compose.material3:material3:$material3_version")
     implementation("androidx.compose.material3:material3-window-size-class:$material3_version")
-    implementation("androidx.compose.material:material-icons-extended:$material_icons_version")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.compose.runtime:runtime-rxjava3")
     implementation("androidx.compose.animation:animation")
@@ -141,15 +136,15 @@ dependencies {
     // Compose Compiler (handled by Kotlin 2.0 plugin)
 
     // ============================================================
-    // HILT DEPENDENCY INJECTION - Aligned with Verdroid (2.57.2)
+    // HILT DEPENDENCY INJECTION - Aligned with Verdroid (2.53.1)
     // ============================================================
-    val hilt_version = "2.57.2"
+    val hilt_version = "2.53.1"
     
     implementation("com.google.dagger:hilt-android:$hilt_version")
-    implementation("com.google.dagger:hilt-android-testing:$hilt_version")
     ksp("com.google.dagger:hilt-compiler:$hilt_version")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     implementation("androidx.hilt:hilt-work:1.2.0")
+    ksp("androidx.hilt:hilt-compiler:1.2.0")
 
     // ============================================================
     // ROOM DATABASE - Aligned with Verdroid (2.7.2)
@@ -162,13 +157,12 @@ dependencies {
     ksp("androidx.room:room-compiler:$room_version")
 
     // ============================================================
-    // COROUTINES & FLOW - Aligned with Verdroid (1.11.0)
+    // COROUTINES & FLOW - Aligned with Verdroid (1.9.0)
     // ============================================================
-    val coroutines_version = "1.11.0"
+    val coroutines_version = "1.9.0"
     
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
 
     // ============================================================
     // SERIALIZATION (JSON) - Aligned with Verdroid (1.7.3)
@@ -201,8 +195,6 @@ dependencies {
     implementation("androidx.work:work-rxjava3:$work_version")
     implementation("androidx.work:work-gcm:$work_version")
     implementation("androidx.work:work-multiprocess:$work_version")
-    implementation("androidx.hilt:hilt-work:1.2.0")
-
     // ============================================================
     // SECURITY (BIOMETRIC, KEYSTORE, ENCRYPTION) - Aligned with Verdroid
     // ============================================================
@@ -321,6 +313,4 @@ dependencies {
 // ============================================================
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
-    arg("hilt.disableUnusedModulesCheck", "true")
-    arg("kotlinx.serialization.ignoreUnknownKeys", "true")
 }
