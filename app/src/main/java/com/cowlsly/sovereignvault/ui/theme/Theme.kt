@@ -12,7 +12,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import androidx.core.view.setSystemBarsBehavior
+import androidx.core.view.WindowInsetsControllerCompat
+import android.view.View
 
 /**
  * Sovereign Vault theme entry point.
@@ -122,7 +123,8 @@ fun SovereignVaultTheme(
             }
             
             // Set system bar behavior
-            WindowCompat.setSystemBarsBehavior(window, WindowCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE)
+            WindowCompat.getInsetsController(window, view).systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             
             // Set light/dark status bar icons
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -159,4 +161,3 @@ fun SovereignVaultLightTheme(content: @Composable () -> Unit) {
     SovereignVaultTheme(darkTheme = false, content = content)
 }
 
-import android.view.View
