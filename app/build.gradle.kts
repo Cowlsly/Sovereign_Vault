@@ -88,12 +88,6 @@ android {
         }
     }
 
-    // KSP configuration
-    ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
-        arg("hilt.disableUnusedModulesCheck", "true")
-        arg("kotlinx.serialization.ignoreUnknownKeys", "true")
-    }
 }
 
 dependencies {
@@ -108,6 +102,7 @@ dependencies {
     implementation("androidx.core:core-ktx:$core_ktx_version")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:$lifecycle_version")
     implementation("androidx.activity:activity-ktx:$activity_version")
     implementation("androidx.activity:activity-compose:$activity_version")
@@ -121,7 +116,6 @@ dependencies {
     // ============================================================
     val compose_bom_version = "2024.12.01"
     val material3_version = "1.3.1"
-    val material_icons_version = "1.3.1"
     
     implementation(platform("androidx.compose:compose-bom:$compose_bom_version"))
     implementation("androidx.compose.ui:ui")
@@ -130,7 +124,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-util")
     implementation("androidx.compose.material3:material3:$material3_version")
     implementation("androidx.compose.material3:material3-window-size-class:$material3_version")
-    implementation("androidx.compose.material:material-icons-extended:$material_icons_version")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.compose.runtime:runtime-rxjava3")
     implementation("androidx.compose.animation:animation")
@@ -142,15 +136,15 @@ dependencies {
     // Compose Compiler (handled by Kotlin 2.0 plugin)
 
     // ============================================================
-    // HILT DEPENDENCY INJECTION - Aligned with Verdroid (2.57.2)
+    // HILT DEPENDENCY INJECTION - Aligned with Verdroid (2.53.1)
     // ============================================================
-    val hilt_version = "2.57.2"
+    val hilt_version = "2.53.1"
     
     implementation("com.google.dagger:hilt-android:$hilt_version")
-    implementation("com.google.dagger:hilt-android-testing:$hilt_version")
     ksp("com.google.dagger:hilt-compiler:$hilt_version")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     implementation("androidx.hilt:hilt-work:1.2.0")
+    ksp("androidx.hilt:hilt-compiler:1.2.0")
 
     // ============================================================
     // ROOM DATABASE - Aligned with Verdroid (2.7.2)
@@ -163,13 +157,12 @@ dependencies {
     ksp("androidx.room:room-compiler:$room_version")
 
     // ============================================================
-    // COROUTINES & FLOW - Aligned with Verdroid (1.11.0)
+    // COROUTINES & FLOW - Aligned with Verdroid (1.9.0)
     // ============================================================
-    val coroutines_version = "1.11.0"
+    val coroutines_version = "1.9.0"
     
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
 
     // ============================================================
     // SERIALIZATION (JSON) - Aligned with Verdroid (1.7.3)
@@ -202,8 +195,6 @@ dependencies {
     implementation("androidx.work:work-rxjava3:$work_version")
     implementation("androidx.work:work-gcm:$work_version")
     implementation("androidx.work:work-multiprocess:$work_version")
-    implementation("androidx.hilt:hilt-work:1.2.0")
-
     // ============================================================
     // SECURITY (BIOMETRIC, KEYSTORE, ENCRYPTION) - Aligned with Verdroid
     // ============================================================
@@ -322,6 +313,4 @@ dependencies {
 // ============================================================
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
-    arg("hilt.disableUnusedModulesCheck", "true")
-    arg("kotlinx.serialization.ignoreUnknownKeys", "true")
 }
