@@ -64,62 +64,50 @@
     <!-- Typography styles -->
     <style name="TextAppearance.SovereignVault.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:textColor">@color/md_theme_onBackground</item>
-        <item name="fontFamily">@font/cowlsly_headline</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textColor">@color/md_theme_onBackground</item>
-        <item name="fontFamily">@font/cowlsly_headline</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:textColor">@color/md_theme_onBackground</item>
-        <item name="fontFamily">@font/cowlsly_headline</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textColor">@color/md_theme_onSurface</item>
-        <item name="fontFamily">@font/cowlsly_title</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textColor">@color/md_theme_onSurface</item>
-        <item name="fontFamily">@font/cowlsly_title</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
-        <item name="fontFamily">@font/cowlsly_title</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:textColor">@color/md_theme_onSurface</item>
-        <item name="fontFamily">@font/cowlsly_body</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textColor">@color/md_theme_onSurface</item>
-        <item name="fontFamily">@font/cowlsly_body</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.BodySmall" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
-        <item name="fontFamily">@font/cowlsly_body</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textColor">@color/md_theme_onSurface</item>
-        <item name="fontFamily">@font/cowlsly_label</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textColor">@color/md_theme_onSurface</item>
-        <item name="fontFamily">@font/cowlsly_label</item>
     </style>
 
     <style name="TextAppearance.SovereignVault.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textColor">@color/md_theme_onSurfaceVariant</item>
-        <item name="fontFamily">@font/cowlsly_label</item>
     </style>
 
     <!-- Custom button styles -->
