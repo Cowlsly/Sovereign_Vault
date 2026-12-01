@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +24,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.painter.Painter
+import com.cowlsly.sovereignvault.integration.VerdroneCompanion
+import com.cowlsly.sovereignvault.integration.VerdroneDiscovery
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,18 +45,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cowlsly.sovereignvault.R
-import com.cowlsly.sovereignvault.ui.theme.Theme.SovereignVaultTheme
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(),
     onNavigateBack: () -> Unit
 ) {
-    val identityConfig by viewModel.identityConfig.observeAsState()
-    val keyManagerHealth by viewModel.keyManagerHealth.observeAsState()
-    val isLoading by viewModel.isLoading.observeAsState(false)
-    val lastError by viewModel.lastError.observeAsState()
+    val identityConfig by viewModel.identityConfig.collectAsState()
+    val keyManagerHealth by viewModel.keyManagerHealth.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val lastError by viewModel.lastError.collectAsState()
 
     val showEmergencyLockConfirm = remember { mutableStateOf(false) }
     val showWipeConfirm = remember { mutableStateOf(false) }
@@ -60,7 +66,7 @@ fun SettingsScreen(
         TopAppBar(
             title = { Text("Settings", fontWeight = FontWeight.Bold) },
             navigationIcon = { IconButton(onClick = onNavigateBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back") } },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = SovereignVaultTheme.colorScheme.surfaceContainer)
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
         )
 
         if (isLoading) {
@@ -80,6 +86,9 @@ fun SettingsScreen(
             item {
                 IdentityCard(config = identityConfig)
             }
+
+            // Read-only companion status; discovery never establishes trust.
+            item { VerdroneCompanionCard() }
 
             // Security Section
             item {
@@ -154,7 +163,7 @@ fun SettingsScreen(
             title = "Rotate All Keys",
             message = "This will generate new encryption keys for all active credentials and re-encrypt them. This operation cannot be undone.",
             confirmText = "ROTATE KEYS",
-            confirmColor = SovereignVaultTheme.colorScheme.tertiary,
+            confirmColor = MaterialTheme.colorScheme.tertiary,
             onConfirm = { viewModel.rotateAllCredentialKeys(); showRotateConfirm.value = false },
             onDismiss = { showRotateConfirm.value = false }
         )
@@ -174,7 +183,7 @@ fun SettingsScreen(
 
 @Composable
 fun SectionHeader(title: String) {
-    Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SovereignVaultTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+    Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
 }
 
 @Composable
@@ -185,12 +194,12 @@ fun IdentityCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?) 
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painterResource(R.drawable.ic_person), contentDescription = null, tint = SovereignVaultTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+                Icon(painterResource(R.drawable.ic_person), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 16.dp))
                 Column {
                     Text(config?.userName ?: "Shane Cowl", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text(config?.userEmail ?: "Cowlsly.Me@Gmail.Com", fontSize = 12.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
-                    Text(config?.organization ?: "Cowlsly Labs", fontSize = 12.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                    Text(config?.userEmail ?: "Cowlsly.Me@Gmail.Com", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(config?.organization ?: "Cowlsly Labs", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -199,7 +208,7 @@ fun IdentityCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?) 
 
 @Composable
 fun SecurityCard(
-    keyManagerHealth: KeyManagerHealth?,
+    keyManagerHealth: SettingsViewModel.KeyManagerHealth?,
     onEmergencyLock: () -> Unit,
     onRotateKeys: () -> Unit,
     onWipeData: () -> Unit
@@ -235,12 +244,12 @@ fun SecurityCard(
             
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 16.dp))
             
-            Text("Key Count: ${keyManagerHealth?.credentialKeyCount ?: 0}", fontSize = 12.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+            Text("Key Count: ${keyManagerHealth?.credentialKeyCount ?: 0}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 16.dp))
             
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onRotateKeys, modifier = Modifier.weight(1f), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SovereignVaultTheme.colorScheme.tertiary)) {
+                Button(onClick = onRotateKeys, modifier = Modifier.weight(1f), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)) {
                     Text("Rotate Keys", fontSize = 12.sp)
                 }
                 androidx.compose.material3.OutlinedButton(onClick = onEmergencyLock, modifier = Modifier.weight(1f), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC90016))) {
@@ -258,12 +267,12 @@ fun SecurityCard(
 }
 
 @Composable
-fun SecurityStatusItem(label: String, status: Boolean, icon: ImageVector) {
+fun RowScope.SecurityStatusItem(label: String, status: Boolean, icon: Painter) {
     Column(modifier = Modifier.weight(1f).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, contentDescription = null, tint = if (status) Color(0xFF00A86B) else Color(0xFFC90016), modifier = Modifier.size(28.dp))
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
         Text(if (status) "Yes" else "No", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (status) Color(0xFF00A86B) else Color(0xFFC90016))
-        Text(label, fontSize = 10.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
@@ -278,7 +287,7 @@ fun BiometricCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?)
             ) {
                 Column {
                     Text("Biometric Authentication", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Use fingerprint/face unlock for sensitive operations", fontSize = 12.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                    Text("Use fingerprint/face unlock for sensitive operations", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 androidx.compose.material3.Switch(
                     checked = config?.biometricEnabled ?: true,
@@ -295,7 +304,7 @@ fun BiometricCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?)
             ) {
                 Column {
                     Text("Require Auth for Sensitive Ops", fontSize = 14.sp)
-                    Text("Prompt for biometric when accessing credentials", fontSize = 11.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                    Text("Prompt for biometric when accessing credentials", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 androidx.compose.material3.Switch(
                     checked = config?.requireAuthForSensitive ?: true,
@@ -312,9 +321,9 @@ fun BiometricCard(config: com.cowlsly.sovereignvault.data.model.IdentityConfig?)
             ) {
                 Column {
                     Text("Auto-Lock Timeout", fontSize = 14.sp)
-                    Text("Lock vault after inactivity", fontSize = 11.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                    Text("Lock vault after inactivity", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("${config?.autoLockTimeoutMinutes ?: 5} min", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = SovereignVaultTheme.colorScheme.primary)
+                Text("${config?.autoLockTimeoutMinutes ?: 5} min", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -331,9 +340,9 @@ fun AuditSettingsCard(config: com.cowlsly.sovereignvault.data.model.IdentityConf
             ) {
                 Column {
                     Text("Audit Log Retention", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Days to keep audit logs before auto-cleanup", fontSize = 12.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                    Text("Days to keep audit logs before auto-cleanup", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("${config?.auditLogRetentionDays ?: 90} days", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = SovereignVaultTheme.colorScheme.primary)
+                Text("${config?.auditLogRetentionDays ?: 90} days", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
             }
             
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 12.dp))
@@ -345,7 +354,7 @@ fun AuditSettingsCard(config: com.cowlsly.sovereignvault.data.model.IdentityConf
             ) {
                 Column {
                     Text("Notifications", fontSize = 14.sp)
-                    Text("Receive notifications for security events", fontSize = 11.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                    Text("Receive notifications for security events", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 androidx.compose.material3.Switch(
                     checked = config?.notificationsEnabled ?: true,
@@ -393,17 +402,17 @@ fun AdvancedCard(onExportData: () -> Unit, onImportData: () -> Unit) {
 fun AboutCard() {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(painterResource(R.drawable.ic_app_icon), contentDescription = null, tint = SovereignVaultTheme.colorScheme.primary, modifier = Modifier.size(64.dp))
+            Icon(painterResource(R.drawable.ic_app_icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(64.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 12.dp))
             Text("Sovereign Vault", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("Version 1.0.0", fontSize = 14.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+            Text("Version 1.0.0", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
-            Text("Cowlsly Labs", fontSize = 14.sp, color = SovereignVaultTheme.colorScheme.primary)
-            Text("Shane Cowl • Northam, Western Australia", fontSize = 12.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+            Text("Cowlsly Labs", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+            Text("Shane Cowl • Northam, Western Australia", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 16.dp))
             Text("A sovereign credential vault with AI agent integration, local threat detection, and zero-trust architecture.", 
                 fontSize = 12.sp, 
-                color = SovereignVaultTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp))
         }
@@ -423,7 +432,7 @@ fun ConfirmDialog(
         Card(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
             Column(modifier = Modifier.padding(24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = confirmColor)
-                Text(message, fontSize = 14.sp, color = SovereignVaultTheme.colorScheme.onSurfaceVariant)
+                Text(message, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onConfirm,
@@ -443,10 +452,33 @@ fun ConfirmDialog(
 
 @Composable
 fun ErrorBanner(message: String) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SovereignVaultTheme.colorScheme.errorContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(message, color = SovereignVaultTheme.colorScheme.onErrorContainer, fontSize = 14.sp)
-            Icon(painterResource(R.drawable.ic_warning), contentDescription = "Error", tint = SovereignVaultTheme.colorScheme.error)
+            Text(message, color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 14.sp)
+            Icon(painterResource(R.drawable.ic_warning), contentDescription = "Error", tint = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@Composable
+private fun VerdroneCompanionCard() {
+    val context = LocalContext.current
+    var availability by remember { mutableStateOf(VerdroneDiscovery.availability(context)) }
+    val status = when (availability) {
+        VerdroneCompanion.Availability.AVAILABLE -> "Detected (not paired or authorized)"
+        VerdroneCompanion.Availability.DISABLED -> "Detected but disabled"
+        VerdroneCompanion.Availability.NOT_VISIBLE -> "Not installed or not visible"
+        VerdroneCompanion.Availability.UNSUPPORTED_ANDROID -> "Android 11 or later required"
+        VerdroneCompanion.Availability.UNKNOWN -> "Availability unknown"
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Verdrone companion", fontWeight = FontWeight.Bold)
+            Text(status)
+            Text("Discovery only. No credential sharing or authenticated connection is enabled.", fontSize = 12.sp)
+            androidx.compose.material3.OutlinedButton(onClick = { availability = VerdroneDiscovery.availability(context) }) {
+                Text("Refresh status")
+            }
         }
     }
 }
