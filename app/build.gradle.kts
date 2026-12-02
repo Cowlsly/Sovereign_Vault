@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.android")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.serialization")
@@ -118,6 +118,7 @@ dependencies {
     val compose_bom_version = "2024.12.01"
     val material3_version = "1.3.1"
     val material_icons_version = "1.3.1"
+    val material_version = "1.11.0"
     
     implementation(platform("androidx.compose:compose-bom:$compose_bom_version"))
     implementation("androidx.compose.ui:ui")
@@ -127,6 +128,7 @@ dependencies {
     implementation("androidx.compose.material3:material3:$material3_version")
     implementation("androidx.compose.material3:material3-window-size-class:$material3_version")
     implementation("androidx.compose.material:material-icons-extended:$material_icons_version")
+    implementation("com.google.android.material:material:$material_version")
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.compose.runtime:runtime-rxjava3")
     implementation("androidx.compose.animation:animation")
@@ -220,16 +222,11 @@ dependencies {
     val google_api_client_version = "2.4.0"
     
     implementation("com.google.android.gms:play-services-auth:$play_services_auth_version")
-    implementation("com.google.android.gms:play-services-auth-base:$play_services_auth_version")
     implementation("com.google.auth:google-auth-library-oauth2-http:$google_auth_library_version")
     implementation("com.google.auth:google-auth-library-credentials:$google_auth_library_version")
     implementation("com.google.api-client:google-api-client:$google_api_client_version")
     implementation("com.google.api-client:google-api-client-android:$google_api_client_version")
     implementation("com.google.api-client:google-api-client-gson:$google_api_client_version")
-    implementation("com.google.apis:google-api-services-iamcredentials:v1-rev20240603-2.0.0")
-    implementation("com.google.apis:google-api-services-secretmanager:v1-rev20240603-2.0.0")
-    implementation("com.google.apis:google-api-services-run:v2-rev20240603-2.0.0")
-    implementation("com.google.apis:google-api-services-cloudresourcemanager:v3-rev20240603-2.0.0")
 
     // ============================================================
     // NAVIGATION - Aligned with Verdroid
@@ -250,21 +247,11 @@ dependencies {
     implementation("androidx.paging:paging-compose:3.3.0")
 
     // ============================================================
-    // COIL (IMAGE LOADING) - Aligned with Verdroid if present
     // ============================================================
-    val coil_version = "2.7.0"
-    
-    implementation("io.coil-kt:coil-compose:$coil_version")
-    implementation("io.coil-kt:coil-network-okhttp:$coil_version")
 
     // ============================================================
-    // ACCOMPANIST (PERMISSIONS, SYSTEM UI CONTROLLER)
     // ============================================================
-    val accompanist_version = "0.32.0"
     
-    implementation("com.google.accompanist:accompanist-permissions:$accompanist_version")
-    implementation("com.google.accompanist:accompanist-systemuicontroller:$accompanist_version")
-    implementation("com.google.accompanist:accompanist-inset:$accompanist_version")
 
     // ============================================================
     // SPLASH SCREEN
@@ -306,11 +293,9 @@ dependencies {
     // ============================================================
     val koin_version = "3.5.6"
     
-    implementation("io.insert.koin:koin-android:$koin_version")
-    implementation("io.insert.koin:koin-androidx-compose:$koin_version")
-    implementation("io.insert.koin:koin-androidx-viewmodel:$koin_version")
-    implementation("io.insert.koin:koin-androidx-workmanager:$koin_version")
-    implementation("io.insert.koin:koin-core:$koin_version")
+    implementation("io.insert-koin:koin-android:$koin_version")
+    implementation("io.insert-koin:koin-androidx-compose:$koin_version")
+    implementation("io.insert-koin:koin-core:$koin_version")
 }
 
 // ============================================================

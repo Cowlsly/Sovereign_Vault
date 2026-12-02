@@ -4,17 +4,14 @@
     <style name="Theme.SovereignVault" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Primary brand color -->
         <item name="colorPrimary">@color/md_theme_primary</item>
-        <item name="colorPrimaryVariant">@color/md_theme_primaryContainer</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
 
         <!-- Secondary brand color -->
         <item name="colorSecondary">@color/md_theme_secondary</item>
-        <item name="colorSecondaryVariant">@color/md_theme_secondaryContainer</item>
         <item name="colorOnSecondary">@color/md_theme_onSecondary</item>
 
         <!-- Tertiary brand color -->
         <item name="colorTertiary">@color/md_theme_tertiary</item>
-        <item name="colorTertiaryVariant">@color/md_theme_tertiaryContainer</item>
         <item name="colorOnTertiary">@color/md_theme_onTertiary</item>
 
         <!-- Background and surface colors -->
