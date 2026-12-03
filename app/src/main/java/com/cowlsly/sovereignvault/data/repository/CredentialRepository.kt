@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.UUID
-import javax.inject.Inject
 
 /**
  * Repository for credential alias operations.
@@ -19,7 +18,8 @@ import javax.inject.Inject
  */
 class CredentialRepository @Inject constructor(
     private val dao: CredentialAliasDao,
-    private val keyManager: KeyManager
+    private val keyManager: KeyManager,
+    private val credentialAgentAccessRepository: CredentialAgentAccessRepository
 ) {
 
     /**
@@ -40,7 +40,7 @@ class CredentialRepository @Inject constructor(
         return withContext(Dispatchers.IO) {
             val keyVersion = 1L
             val encryptedValue = keyManager.encryptCredential(alias, plaintextValue)
-            
+
             val credential = CredentialAlias(
                 alias = alias,
                 credentialType = credentialType,
@@ -56,7 +56,7 @@ class CredentialRepository @Inject constructor(
                 createdBy = createdBy,
                 description = description
             )
-            
+
             dao.insert(credential)
             credential
         }
@@ -75,26 +75,40 @@ class CredentialRepository @Inject constructor(
             try {
                 val credential = dao.getByAlias(alias)
                     ?: return@withContext Result.failure(IllegalArgumentException("Credential alias not found: $alias"))
-                
+
                 // Check status
                 if (credential.status != AliasStatus.ACTIVE) {
                     return@withContext Result.failure(SecurityException("Credential alias is not active: ${credential.status}"))
                 }
-                
+
                 // Check expiration
                 if (credential.isExpired()) {
                     return@withContext Result.failure(SecurityException("Credential alias has expired"))
                 }
-                
+
                 // Decrypt and return
                 val encryptedValue = credential.encryptedValue
                     ?: return@withContext Result.failure(IllegalStateException("Credential has no encrypted value"))
-                
+
                 val plaintext = keyManager.decryptCredential(alias, encryptedValue)
                 Result.success(plaintext)
             } catch (e: Exception) {
                 Result.failure(e)
             }
+        }
+    }
+
+    /**
+     * Verify that an agent has access enabled for a specific credential alias.
+     * This is the deny-by-default check used by the CredentialBroker.
+     * Returns true only if an access row exists with isEnabled = true.
+     */
+    suspend fun verifyAgentAccess(alias: String, agentId: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            val credential = dao.getByAlias(alias)
+                ?: return@withContext false
+            val access = dao.getAccessForCredentialAndAgent(alias, agentId)
+            access?.isEnabled == true
         }
     }
 
@@ -157,10 +171,10 @@ class CredentialRepository @Inject constructor(
         return withContext(Dispatchers.IO) {
             val credential = dao.getByAlias(alias)
                 ?: throw IllegalArgumentException("Credential alias not found: $alias")
-            
+
             val newKeyVersion = credential.keyVersion + 1
             val newEncryptedValue = keyManager.encryptCredential(alias, newPlaintextValue)
-            
+
             val updated = credential.copyWithUpdatedValue(newEncryptedValue, newKeyVersion)
             dao.updateEncryptedValue(
                 credential.id,
@@ -169,7 +183,7 @@ class CredentialRepository @Inject constructor(
                 Instant.now(),
                 updated.nextRotationAt
             )
-            
+
             updated
         }
     }
@@ -181,10 +195,10 @@ class CredentialRepository @Inject constructor(
         return withContext(Dispatchers.IO) {
             val credential = dao.getByAlias(alias)
                 ?: return@withContext false
-            
+
             // Delete the encryption key
             keyManager.deleteCredentialKey(alias)
-            
+
             // Update status
             dao.updateStatus(credential.id, AliasStatus.REVOKED)
             true
@@ -198,7 +212,7 @@ class CredentialRepository @Inject constructor(
         return withContext(Dispatchers.IO) {
             val credential = dao.getByAlias(alias)
                 ?: return@withContext false
-            
+
             keyManager.deleteCredentialKey(alias)
             dao.deleteById(credential.id) > 0
         }

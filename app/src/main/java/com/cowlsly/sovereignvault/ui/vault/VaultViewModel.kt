@@ -2,9 +2,12 @@ package com.cowlsly.sovereignvault.ui.vault
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cowlsly.sovereignvault.data.model.AgentIdentity
 import com.cowlsly.sovereignvault.data.model.CredentialAlias
 import com.cowlsly.sovereignvault.data.model.CredentialStatus
 import com.cowlsly.sovereignvault.data.model.CredentialType
+import com.cowlsly.sovereignvault.data.repository.AgentRepository
+import com.cowlsly.sovereignvault.data.repository.CredentialAgentAccessRepository
 import com.cowlsly.sovereignvault.data.repository.CredentialRepository
 import com.cowlsly.sovereignvault.security.CredentialBroker
 import com.cowlsly.sovereignvault.security.KeyManager
@@ -19,7 +22,9 @@ import javax.inject.Inject
 class VaultViewModel @Inject constructor(
     private val credentialRepository: CredentialRepository,
     private val credentialBroker: CredentialBroker,
-    private val keyManager: KeyManager
+    private val keyManager: KeyManager,
+    private val credentialAgentAccessRepository: CredentialAgentAccessRepository,
+    private val agentRepository: AgentRepository
 ) : ViewModel() {
 
     private val TAG = "VaultViewModel"
@@ -27,6 +32,9 @@ class VaultViewModel @Inject constructor(
     // State
     private val _credentials = MutableStateFlow<List<CredentialAlias>>(emptyList())
     val credentials = _credentials.asStateFlow()
+
+    private val _agents = MutableStateFlow<List<AgentIdentity>>(emptyList())
+    val agents = _agents.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading.asStateFlow()
@@ -43,6 +51,7 @@ class VaultViewModel @Inject constructor(
     init {
         AppLogger.info(TAG, "VaultViewModel initialized")
         loadCredentials()
+        loadAgents()
     }
 
     fun loadCredentials() {
@@ -61,6 +70,43 @@ class VaultViewModel @Inject constructor(
         }
     }
 
+    fun loadAgents() {
+        viewModelScope.launch {
+            try {
+                val agentList = agentRepository.getAllAgents().first()
+                _agents.value = agentList
+            } catch (e: Exception) {
+                AppLogger.error(TAG, "Failed to load agents", e)
+            }
+        }
+    }
+
+    /**
+     * Toggle an agent's access to a specific credential (the switch in the matrix).
+     */
+    fun toggleAgentAccess(
+        credentialId: String,
+        agentId: String,
+        enabled: Boolean
+    ) {
+        viewModelScope.launch {
+            try {
+                val credential = _credentials.value.find { it.id.toString() == credentialId }
+                    ?: throw IllegalArgumentException("Credential not found: $credentialId")
+                credentialAgentAccessRepository.setAccess(
+                    credentialAliasId = credential.id,
+                    agentId = agentId,
+                    enabled = enabled,
+                    grantedBy = "user"
+                )
+                AppLogger.info(TAG, "Access $enabled for agent $agentId on credential ${credential.alias}")
+            } catch (e: Exception) {
+                AppLogger.error(TAG, "Failed to toggle agent access", e)
+                _lastError.value = e.message
+            }
+        }
+    }
+
     fun addCredential(
         alias: String,
         credentialType: CredentialType,
@@ -75,7 +121,7 @@ class VaultViewModel @Inject constructor(
                 val credential = CredentialAlias(
                     alias = alias,
                     credentialType = credentialType,
-                    providerId = providerId,
+                    providerId = null,
                     encryptedValue = encryptedValue,
                     metadataJson = metadataJson?.let { com.google.gson.JsonParser.parseString(it).asJsonObject },
                     status = CredentialStatus.ACTIVE,
@@ -130,7 +176,6 @@ class VaultViewModel @Inject constructor(
             _isDecrypting.value = true
             try {
                 val result = credentialBroker.resolveCredential(alias, agentId, correlationId)
-                // Result handled by broker (audit logged, etc.)
                 loadCredentials() // Refresh to update access count/last used
             } catch (e: Exception) {
                 AppLogger.error(TAG, "Failed to resolve credential", e)
@@ -147,7 +192,7 @@ class VaultViewModel @Inject constructor(
             try {
                 val credential = credentialRepository.getCredential(alias).firstOrNull()
                     ?: throw IllegalArgumentException("Credential not found: $alias")
-                
+
                 val newEncryptedValue = keyManager.rotateCredentialKey(alias, credential.encryptedValue)
                 val updated = credential.copy(
                     encryptedValue = newEncryptedValue,

@@ -7,9 +7,11 @@ import com.cowlsly.sovereignvault.data.local.AppDatabase
 import com.cowlsly.sovereignvault.data.local.AgentIdentityDao
 import com.cowlsly.sovereignvault.data.local.AuditLogDao
 import com.cowlsly.sovereignvault.data.local.CredentialAliasDao
+import com.cowlsly.sovereignvault.data.local.CredentialAgentAccessDao
 import com.cowlsly.sovereignvault.data.local.ProviderConfigDao
 import com.cowlsly.sovereignvault.data.repository.AgentRepository
 import com.cowlsly.sovereignvault.data.repository.AuditRepository
+import com.cowlsly.sovereignvault.data.repository.CredentialAgentAccessRepository
 import com.cowlsly.sovereignvault.data.repository.CredentialRepository
 import com.cowlsly.sovereignvault.data.repository.ProviderRepository
 import com.cowlsly.sovereignvault.security.CredentialBroker
@@ -80,6 +82,13 @@ object DatabaseModule {
     fun provideProviderConfigDao(database: AppDatabase): ProviderConfigDao {
         return database.providerConfigDao()
     }
+
+    @Provides
+    @Singleton
+    @JvmStatic
+    fun provideCredentialAgentAccessDao(database: AppDatabase): CredentialAgentAccessDao {
+        return database.credentialAgentAccessDao()
+    }
 }
 
 @Module
@@ -91,9 +100,19 @@ object RepositoryModule {
     @JvmStatic
     fun provideCredentialRepository(
         dao: CredentialAliasDao,
-        keyManager: KeyManager
+        keyManager: KeyManager,
+        credentialAgentAccessRepository: CredentialAgentAccessRepository
     ): CredentialRepository {
-        return CredentialRepository(dao, keyManager)
+        return CredentialRepository(dao, keyManager, credentialAgentAccessRepository)
+    }
+
+    @Provides
+    @Singleton
+    @JvmStatic
+    fun provideCredentialAgentAccessRepository(
+        dao: CredentialAgentAccessDao
+    ): CredentialAgentAccessRepository {
+        return CredentialAgentAccessRepository(dao)
     }
 
     @Provides

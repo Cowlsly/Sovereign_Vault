@@ -2,7 +2,7 @@ package com.cowlsly.sovereignvault.di
 
 import android.content.Context
 import androidx.room.Room
-import com.cowlsly.sovereignvault.data.local.{AppDatabase, CredentialAliasDao, AgentIdentityDao, AuditLogDao, ProviderConfigDao}
+import com.cowlsly.sovereignvault.data.local.{AppDatabase, CredentialAliasDao, AgentIdentityDao, AuditLogDao, ProviderConfigDao, CredentialAgentAccessDao}
 import io.insert.koin.core.context.module
 
 /**
@@ -29,4 +29,5 @@ val DatabaseModule = module {
     single { get<AppDatabase>().agentIdentityDao() }
     single { get<AppDatabase>().auditLogDao() }
     single { get<AppDatabase>().providerConfigDao() }
+    single { get<AppDatabase>().credentialAgentAccessDao() }
 }
