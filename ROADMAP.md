@@ -11,3 +11,9 @@ Sources: https://developers.openai.com/siwc/token-sharing-open-source ; https://
 **Repository responsibility:** Define local credential custody and per-agent scoped operation broker; no raw OAuth token access for agents or shell, no credentials in logs/backups/memory. Enforce approval, revocation, per-provider budgets and fail-closed policies. Repo README is template; implementation readiness unverified.
 
 Delivery gates: eligibility confirmed → mocked OAuth/denial/expiry/revocation and cost-policy tests → Android build/emulator → owner-approved one-request live test → device acceptance. Not implemented or live-verified by this roadmap update.
+
+## Owner requirements reconciliation — 2026-12-06 (AWST)
+- P0: define Android Keystore custody and versioned authenticated companion IPC for Verdrone/Ensouled/Cowlmux; support provider-scoped credentials, OAuth refresh/revocation, bounded operations and non-destructive emergency lock. Assess Infisical-style short-lived broker capabilities as a design reference, not a deployment mandate.
+- P0: reconcile DefenderEngine, KeyManager, WorkerGuard, AgentAudit and VaultStore against actual source; implement redacted audit, least privilege, caller/agent binding, replay protection, safe backup/restore and negative tests. Never expose raw secrets to agents or memory.
+- P1: coordinate portable encrypted Soul Core/.rt3 and proposed .sol compatibility with Transferable Soul Bank; keep identity/memory export consent separate from credentials, reject unauthorized recovery and cross-agent access.
+- P0: remote GitHub workflow; no persistent phone clone or paid activation. Release requires exact-head tests, Android integration, recovery drill and independent security review.
