@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="cl-title cl-desc">
+  <title id="cl-title">Cowlsly Labs simple logo</title>
+  <desc id="cl-desc">One-colour Cowlsly Labs robot and crown mark, solid fill.</desc>
+  <g fill="#000000">
+    <path d="M57 30 L71 30 L67 20 L61 20 Z"/>
+    <path d="M45 30 L55 30 L52 22 L48 22 Z"/>
+    <path d="M73 30 L83 30 L80 22 L76 22 Z"/>
+    <rect x="42" y="30" width="44" height="10" rx="3"/>
+    <path d="M64 6 L69 14 L64 22 L59 14 Z"/>
+    <path d="M50 13 L53.5 18 L50 23 L46.5 18 Z"/>
+    <path d="M78 13 L81.5 18 L78 23 L74.5 18 Z"/>
+    <path d="M55,38 H73 A15,15 0 0 1 88,53 V57 A15,15 0 0 1 73,72 H55 A15,15 0 0 1 40,57 V53 A15,15 0 0 1 55,38 Z M56,50 H56 A5,5 0 0 1 61,55 V55 A5,5 0 0 1 56,60 H56 A5,5 0 0 1 51,55 V55 A5,5 0 0 1 56,50 Z M72,50 H72 A5,5 0 0 1 77,55 V55 A5,5 0 0 1 72,60 H72 A5,5 0 0 1 67,55 V55 A5,5 0 0 1 72,50 Z" fill-rule="evenodd"/>
+    <rect x="46" y="80" width="36" height="26" rx="9"/>
+  </g>
+  <g stroke="#000000" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M38 84 V100"/>
+    <path d="M90 84 V100"/>
+    <path d="M56 108 V122"/>
+    <path d="M72 108 V122"/>
+  </g>
+</svg>
