@@ -30,3 +30,9 @@ Minimum sizes: master 240 px wide, outline mark 32 px, solid mark 24 px, lockup 
 | Ruby | `#B3202C` | `cowlsly_ruby`, primary and destructive |
 
 Wrong pre-kit values corrected in place: `#17191F` → `#252321`, `#C90016` → `#B3202C`, `#00A86B` → `#008F65`, `#F7F7F5` → `#F5F1E8`. Every existing resource and Compose symbol name is unchanged, so no call site moved. The footer line for Cowlsly Labs documents is `©2026 Cowlsly Labs.`
+
+## Logo artwork
+
+README header: `brand/logos/full/circle.png` (detailed circle logo), 180 px wide.
+All six real logos live under `brand/logos/`: `full/square.png`, `full/circle.png`, `full/ivory-square.png`, `simple/square.png`, `simple/circle.png`, `simple/bar.png`.
+Canonical set: `assets/logos/` in `Cowlsly-Labs/branding-cowlsly-labs`, same layout. These are the owner's real artwork; the redrawn SVGs were wrong, have been deleted and must not come back.
