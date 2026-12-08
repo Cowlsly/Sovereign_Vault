@@ -30,17 +30,23 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
+      # This repository ships no Gradle wrapper (no gradlew, gradlew.bat or
+      # gradle/wrapper/), so "chmod +x ./gradlew" failed on every commit,
+      # including root. Install Gradle 8.9 - the minimum for AGP 8.7.3 - and
+      # call it directly. Restore ./gradlew calls once a wrapper is committed.
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug
+        run: gradle :app:assembleDebug
 
       - name: Lint
-        run: ./gradlew :app:lintDebug
+        run: gradle :app:lintDebug
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest
+        run: gradle :app:testDebugUnitTest
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
