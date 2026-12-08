@@ -1,0 +1,99 @@
+name: zz assemble brand assets
+
+# Temporary workflow: it copies the Cowlsly Labs logo set in, exports the PNG
+# sizes from the canonical vectors, verifies every file, then deletes itself and
+# this workflow file in the same commit. Nothing zz-* remains afterwards.
+
+on:
+  push:
+    branches: [brand/cowlsly-labs]
+    paths:
+      - '.github/workflows/zz-assemble.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the brand vectors
+        run: |
+          set -euo pipefail
+          url='https://e61266cc2c2f0c.app.lhr.life/brand-svg.tar.gz'
+          sha='9a2cacb39de990879459f965fcd39629c03677c442660a3c0c7a4d25130a8d7f'
+          mkdir -p /tmp/brand
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 3 --max-time 300 -o /tmp/brand/b.tgz "$url"
+          echo "$sha  /tmp/brand/b.tgz" | sha256sum -c -
+          tar xzf /tmp/brand/b.tgz -C /tmp/brand
+          mkdir -p brand
+          cp -R /tmp/brand/assets/. brand/
+
+      - name: Verify the vectors match the canonical files
+        run: |
+          set -euo pipefail
+          for f in brand/logos/master/cowlsly-labs-master.svg:9029331833f55f63b2498991e28b2a3ac5a38f9d \
+                   brand/logos/simple/cowlsly-labs-simple-outline-black.svg:de4579a3b7893d39c55adeaad9fe416fd6dc1238 \
+                   brand/logos/simple/cowlsly-labs-simple-outline-white.svg:46ddb8ea136b90740052516f89a45d8337f8373b \
+                   brand/logos/simple/cowlsly-labs-simple-solid-black.svg:d4426610bbedbdf8c9ed209ef682a249b72eab0e \
+                   brand/logos/simple/cowlsly-labs-simple-solid-white.svg:dd70706b7b6ded56f86975d5811cb1136d944b9e \
+                   brand/logos/simple/lockup/cowlsly-labs-simple-lockup-black.svg:832c40ea0e900fc7a587a7e7947130f6fa73d8a5 \
+                   brand/logos/simple/lockup/cowlsly-labs-simple-lockup-white.svg:026699233c18667360668c6234f9670b1d71a6b9; do
+            path=${f%%:*}; want=${f##*:}
+            got=$(git hash-object "$path")
+            if [ "$got" != "$want" ]; then
+              echo "::error::$path is $got, expected $want"
+              exit 1
+            fi
+          done
+
+      - name: Export the PNG sizes from the vectors
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          shopt -s globstar nullglob
+          for svg in brand/logos/**/*.svg; do
+            base=${svg%.svg}
+            for size in 1024 512; do
+              rsvg-convert -w "$size" --keep-aspect-ratio -o "${base}-${size}.png" "$svg"
+              test -s "${base}-${size}.png"
+            done
+          done
+
+      - name: Verify the exports
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          n=0
+          for png in brand/logos/**/*.png; do
+            n=$((n + 1))
+            case "$png" in
+              *-1024.png) want=1024 ;;
+              *-512.png) want=512 ;;
+              *) echo "::error::unexpected name $png"; exit 1 ;;
+            esac
+            got=$(python3 -c "import struct,sys;print(struct.unpack('>I',open(sys.argv[1],'rb').read()[16:20])[0])" "$png")
+            if [ "$got" != "$want" ]; then
+              echo "::error::$png is ${got}px wide, expected $want"
+              exit 1
+            fi
+          done
+          if [ "$n" -ne 14 ]; then
+            echo "::error::expected 14 PNG exports, found $n"
+            exit 1
+          fi
+          test "$(find brand -type f | wc -l)" -eq 21
+
+      - name: Commit the logo set and remove this workflow
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -q .github/workflows/zz-assemble.yml
+          git add brand
+          git commit -m 'brand: export the PNG logo sizes from the Cowlsly Labs vectors'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
