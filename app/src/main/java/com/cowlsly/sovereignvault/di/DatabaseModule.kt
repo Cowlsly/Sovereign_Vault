@@ -2,7 +2,12 @@ package com.cowlsly.sovereignvault.di
 
 import android.content.Context
 import androidx.room.Room
-import com.cowlsly.sovereignvault.data.local.{AppDatabase, CredentialAliasDao, AgentIdentityDao, AuditLogDao, ProviderConfigDao, CredentialAgentAccessDao}
+import com.cowlsly.sovereignvault.data.local.AppDatabase
+import com.cowlsly.sovereignvault.data.local.CredentialAliasDao
+import com.cowlsly.sovereignvault.data.local.AgentIdentityDao
+import com.cowlsly.sovereignvault.data.local.AuditLogDao
+import com.cowlsly.sovereignvault.data.local.ProviderConfigDao
+import com.cowlsly.sovereignvault.data.local.CredentialAgentAccessDao
 import io.insert.koin.core.context.module
 
 /**
