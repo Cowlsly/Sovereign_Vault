@@ -10,15 +10,16 @@
 - Added com.google.android.material:material:1.11.0 dependency
 - Fixed manifest SystemJobService exported conflict with tools:replace
 - Removed deprecated package attribute from AndroidManifest.xml
+- Commit 1a42d119: "fix(di): replace invalid @ApplicationScoped with @Singleton and add missing @Inject import to resolve KSP binding errors" — fixed non-existent dagger.hilt.android.scopes.ApplicationScoped annotation (replaced with javax.inject.Singleton) and added missing @Inject import in HiltModule.kt. This resolved the previous ApplicationScoped resolution failures.
 
 ## Build Verification
 - :app:processDebugResources — PASSED (resource linking OK via Gradle)
 - :app:compileDebugKotlin — compiles (verified earlier in session)
 - All resources compile cleanly via aapt2 (zero errors)
-- Full :app:assembleDebug — BLOCKED by device OOM
+- Full :app:assembleDebug — now failing in CI at :app:kspDebugKotlin with: [ksp] [MissingType]: Element 'com.cowlsly.sovereignvault.data.local.AppDatabase' references a type that is not present. Likely a compilation error in entities, converters, or related models (UUID/Instant/Map handling or import issues). Local device OOM previously blocked verification.
 
 ## Blocker: Device Memory
-Samsung SM-A176B, 3.4 GB RAM. Free memory ranges 40–170 MB typically. Swap (4 GB) is 70–90% consumed. Every Gradle JVM attempt (Xmx48m–Xmx256m, --max-workers=1, --offline, --configure-on-demand, serial GC) is OOM-killed silently before producing output. Build logs remain empty (0 bytes).
+Samsung SM-A176B, 3.4 GB RAM. Free memory ranges 40–170 MB typically. Swap (4 GB) is 70–90% consumed. Every Gradle JVM attempt (Xmx48m–Xmx256m, --max-workers=1, --offline, --configure-on-demand, serial GC) is OOM-killed silently before producing output. Build logs remain empty (0 bytes). CI is now the primary verification path.
 
 ## "Virtualine" Integration
 No references to "virtualine" found anywhere in any local repository or web search. This appears to be a new/undefined integration target. Need user clarification on:
@@ -27,6 +28,7 @@ No references to "virtualine" found anywhere in any local repository or web sear
 - Any documentation, repo, or API spec for virtualine
 
 ## Next Steps
-1. Build Sovereign_Vault on a machine with ≥2 GB free RAM — Gradle commands are ready, source is clean
-2. Clarify "virtualine" integration requirements
-3. Move to next repository per user instruction
+1. Investigate and resolve the MissingType error on AppDatabase (check Converters.kt for UUID/Instant/Map, entity compilation, and KSP/Room setup).
+2. Once KSP passes, complete assembleDebug, lint, and unit tests in CI.
+3. Clarify "virtualine" integration requirements.
+4. Continue with P0 credential isolation and scoped broker work from TODO.md.
