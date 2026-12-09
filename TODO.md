@@ -19,3 +19,10 @@
 - [ ] P0: reconcile DefenderEngine, KeyManager, WorkerGuard, AgentAudit and VaultStore against actual source; implement redacted audit, least privilege, caller/agent binding, replay protection, safe backup/restore and negative tests. Never expose raw secrets to agents or memory.
 - [ ] P1: coordinate portable encrypted Soul Core/.rt3 and proposed .sol compatibility with Transferable Soul Bank; keep identity/memory export consent separate from credentials, reject unauthorized recovery and cross-agent access.
 - [ ] P0: remote GitHub workflow; no persistent phone clone or paid activation. Release requires exact-head tests, Android integration, recovery drill and independent security review.
+
+## Verdrone functional parity dependency — 2026-12-09 AWST
+
+Canonical product requirements: [Verdrone ROADMAP](https://github.com/Cowlsly-Labs/verdrone/blob/verdrone/integration/ROADMAP.md) and [TODO](https://github.com/Cowlsly-Labs/verdrone/blob/verdrone/integration/TODO.md). This repository owns only the following dependency scope; not a separate Android product release. Queued, not implemented by this documentation change.
+
+- [ ] Support Verdrone's expanded provider catalogue, 9Router, official eligible ChatGPT account OAuth, web search, GitHub, MCP, paired Telegram and SFTP via scoped/revocable credential operation references. Keep all raw credentials out of model prompts, shell, request logs, backups and Git. Enforce verified free entitlements, zero additional cost by default, no silent paid fallback.
+- [ ] Add encrypted/versioned backup and restore contracts, secret exclusion, redacted request/usage logs, scoped permission status and immediate revocation/emergency lock. Test real broker operations with mock and owner-authorised non-billable integration tests, denial/revocation/expiry, backup restoration and agent isolation. Do not label functionality complete from UI alone.
