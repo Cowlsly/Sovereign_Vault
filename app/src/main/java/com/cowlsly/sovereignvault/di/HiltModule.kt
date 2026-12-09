@@ -22,7 +22,6 @@ import com.google.gson.GsonBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.InstallIn
-import dagger.hilt.android.scopes.ApplicationScoped
 import dagger.Module
 import dagger.Provides
 import io.insert.koin.android.ext.koin.androidContext
@@ -32,6 +31,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import javax.inject.Inject
 
 /**
  * Hilt modules for dependency injection.
@@ -42,7 +42,7 @@ import javax.inject.Singleton
 object DatabaseModule {
 
     @Provides
-    @ApplicationScoped
+    @Singleton
     @JvmStatic
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
         return Room.databaseBuilder(
