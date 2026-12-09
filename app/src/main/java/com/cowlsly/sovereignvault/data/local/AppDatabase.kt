@@ -3,7 +3,11 @@ package com.cowlsly.sovereignvault.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.cowlsly.sovereignvault.data.model.{CredentialAlias, AgentIdentity, AuditLog, ProviderConfig, CredentialType, ProviderType, AgentType, OperationStatus, CredentialAgentAccess}
+import com.cowlsly.sovereignvault.data.model.CredentialAlias
+import com.cowlsly.sovereignvault.data.model.AgentIdentity
+import com.cowlsly.sovereignvault.data.model.AuditLog
+import com.cowlsly.sovereignvault.data.model.ProviderConfig
+import com.cowlsly.sovereignvault.data.model.CredentialAgentAccess
 
 /**
  * Sovereign Vault Room Database
