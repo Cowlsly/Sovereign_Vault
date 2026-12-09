@@ -1,7 +1,10 @@
 package com.cowlsly.sovereignvault.data.local
 
 import androidx.room.TypeConverter
-import com.cowlsly.sovereignvault.data.model.{CredentialType, ProviderType, AgentType, OperationStatus}
+import com.cowlsly.sovereignvault.data.model.CredentialType
+import com.cowlsly.sovereignvault.data.model.ProviderType
+import com.cowlsly.sovereignvault.data.model.AgentType
+import com.cowlsly.sovereignvault.data.model.OperationStatus
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.lang.reflect.Type
