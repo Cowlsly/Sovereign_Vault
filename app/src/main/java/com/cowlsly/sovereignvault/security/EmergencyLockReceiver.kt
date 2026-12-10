@@ -15,6 +15,8 @@ import javax.inject.Inject
  * - Boot completed (re-apply lock if it was active)
  * - Remote wipe command (future)
  * - Watchdog timeout (future)
+ * 
+ * Default is non-destructive lock (reversible flag). Destructive wipe is opt-in via extra.
  */
 class EmergencyLockReceiver : BroadcastReceiver() {
 
@@ -39,21 +41,22 @@ class EmergencyLockReceiver : BroadcastReceiver() {
 
     private fun handleEmergencyLock(context: Context, intent: Intent) {
         val reason = intent.getStringExtra("reason") ?: "user_requested"
+        val destructive = intent.getBooleanExtra("destructive", false)
         val immediate = intent.getBooleanExtra("immediate", true)
         
-        AppLogger.warn(TAG, "EMERGENCY LOCK TRIGGERED: $reason")
+        AppLogger.warn(TAG, "EMERGENCY LOCK TRIGGERED: $reason (destructive=$destructive)")
         
         // Get KeyManager instance and trigger emergency lock
         // Note: In a real implementation, we'd get this from Hilt/DI
         // For now, we'll use a static accessor or start a service
         val keyManager = KeyManager.getInstance(context)
-        val success = keyManager.emergencyLock()
+        val success = keyManager.emergencyLock(destructive = destructive)
         
         if (success) {
             AppLogger.warn(TAG, "Emergency lock applied successfully")
             
             // Show notification to user
-            showEmergencyLockNotification(context, reason)
+            showEmergencyLockNotification(context, reason, destructive)
             
             // Stop MCP Bridge Service
             val stopIntent = Intent(context, com.cowlsly.sovereignvault.mcp.McpBridgeService::class.java)
@@ -73,11 +76,11 @@ class EmergencyLockReceiver : BroadcastReceiver() {
         if (keyManager.isEmergencyLocked()) {
             AppLogger.warn(TAG, "Emergency lock was active, re-applying")
             
-            // Re-apply lock (keys already destroyed, just ensure state)
-            keyManager.emergencyLock()
+            // Re-apply lock (non-destructive by default)
+            keyManager.emergencyLock(destructive = false)
             
             // Show persistent notification
-            showEmergencyLockNotification(context, "boot_reapply")
+            showEmergencyLockNotification(context, "boot_reapply", false)
         }
         
         // Reschedule sync work
@@ -85,7 +88,7 @@ class EmergencyLockReceiver : BroadcastReceiver() {
         syncScheduler.scheduleAllPeriodicWork()
     }
 
-    private fun showEmergencyLockNotification(context: Context, reason: String) {
+    private fun showEmergencyLockNotification(context: Context, reason: String, destructive: Boolean) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         
         // Create notification channel for Android O+
@@ -102,10 +105,16 @@ class EmergencyLockReceiver : BroadcastReceiver() {
             notificationManager.createNotificationChannel(channel)
         }
         
+        val body = if (destructive) {
+            "Vault locked: $reason. All credentials destroyed. Biometric unlock required."
+        } else {
+            "Vault locked: $reason. Access blocked (keys preserved). Unlock to restore."
+        }
+        
         val notification = androidx.core.app.NotificationCompat.Builder(context, "emergency_lock")
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentTitle("Sovereign Vault: EMERGENCY LOCK ACTIVE")
-            .setContentText("Vault locked: $reason. All credentials destroyed. Biometric unlock required.")
+            .setContentText(body)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MAX)
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
             .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)

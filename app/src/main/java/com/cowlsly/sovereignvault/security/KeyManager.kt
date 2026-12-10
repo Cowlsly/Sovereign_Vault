@@ -27,7 +27,8 @@ import javax.crypto.spec.GCMParameterSpec
  * - Master key generation and retrieval for EncryptedSharedPreferences
  * - AES-GCM encryption/decryption for credential aliases
  * - Key rotation and versioning
- * - Secure key deletion on emergency lock
+ * - Secure key deletion on emergency lock (optional destructive mode)
+ * - Non-destructive emergency lock via encrypted flag that blocks operations
  * 
  * All keys are hardware-backed when available (StrongBox/TEE).
  * Keys require user authentication (biometric/PIN) for sensitive operations.
@@ -40,6 +41,7 @@ class KeyManager private constructor(private val context: Context) {
         private const val MASTER_KEY_ALIAS = "sovereign_vault_master_key"
         private const val CREDENTIAL_KEY_PREFIX = "credential_key_"
         private const val KEY_VERSION_SUFFIX = "_v"
+        private const val EMERGENCY_PREFS = "emergency_state"
         @Suppress("UNUSED_PARAMETER")
         private var instance: KeyManager? = null
 
@@ -128,10 +130,39 @@ class KeyManager private constructor(private val context: Context) {
     }
 
     /**
+     * Set or clear the non-destructive emergency lock flag.
+     * When active, credential operations fail closed without destroying keys.
+     */
+    fun setNonDestructiveEmergencyLock(active: Boolean) {
+        try {
+            val prefs = getEncryptedPrefs(EMERGENCY_PREFS)
+            prefs.edit().putBoolean("locked", active).apply()
+            AppLogger.warn(TAG, "Non-destructive emergency lock set to $active")
+        } catch (e: Exception) {
+            AppLogger.error(TAG, "Failed to set non-destructive emergency lock", e)
+        }
+    }
+
+    /**
+     * Check the non-destructive emergency lock flag.
+     */
+    fun isNonDestructiveEmergencyLocked(): Boolean {
+        return try {
+            getEncryptedPrefs(EMERGENCY_PREFS).getBoolean("locked", false)
+        } catch (e: Exception) {
+            AppLogger.error(TAG, "Failed to read emergency lock flag, assuming locked", e)
+            true
+        }
+    }
+
+    /**
      * Generate a new credential encryption key for a specific alias
      * Each credential alias gets its own key for isolation
      */
     fun generateCredentialKey(alias: String): String {
+        if (isEmergencyLocked()) {
+            throw SecurityException("Vault is emergency locked; cannot generate keys")
+        }
         val keyAlias = "$CREDENTIAL_KEY_PREFIX$alias"
         try {
             if (keyStore.containsAlias(keyAlias)) {
@@ -168,6 +199,9 @@ class KeyManager private constructor(private val context: Context) {
      * Returns Base64-encoded ciphertext with IV prepended
      */
     fun encryptCredential(alias: String, plaintext: String): String {
+        if (isEmergencyLocked()) {
+            throw SecurityException("Vault is emergency locked; cannot encrypt")
+        }
         val keyAlias = generateCredentialKey(alias)
         return try {
             val secretKey = getSecretKey(keyAlias)
@@ -194,6 +228,9 @@ class KeyManager private constructor(private val context: Context) {
      * Expects Base64-encoded ciphertext with IV prepended
      */
     fun decryptCredential(alias: String, encryptedBase64: String): String {
+        if (isEmergencyLocked()) {
+            throw SecurityException("Vault is emergency locked; cannot decrypt")
+        }
         val keyAlias = "$CREDENTIAL_KEY_PREFIX$alias"
         return try {
             val combined = Base64.decode(encryptedBase64, Base64.NO_WRAP)
@@ -246,6 +283,9 @@ class KeyManager private constructor(private val context: Context) {
      * Rotate a credential key (generate new version, re-encrypt data)
      */
     fun rotateCredentialKey(alias: String, currentEncryptedData: String): String {
+        if (isEmergencyLocked()) {
+            throw SecurityException("Vault is emergency locked; cannot rotate keys")
+        }
         val oldKeyAlias = "$CREDENTIAL_KEY_PREFIX$alias"
         val newKeyAlias = "${oldKeyAlias}${KEY_VERSION_SUFFIX}${System.currentTimeMillis()}"
 
@@ -295,28 +335,31 @@ class KeyManager private constructor(private val context: Context) {
     }
 
     /**
-     * Emergency lock: Delete all credential keys and master key
-     * This irreversibly destroys access to all encrypted credentials
+     * Emergency lock: By default non-destructive (sets reversible flag that blocks operations).
+     * Pass destructive=true to irreversibly destroy all keys (original behaviour).
      */
-    fun emergencyLock(): Boolean {
+    fun emergencyLock(destructive: Boolean = false): Boolean {
         return try {
-            // Delete all credential keys
-            val aliases = keyStore.aliases()
-            val credentialAliases = mutableListOf<String>()
-            while (aliases.hasMoreElements()) {
-                val alias = aliases.nextElement()
-                if (alias.startsWith(CREDENTIAL_KEY_PREFIX)) {
-                    credentialAliases.add(alias)
+            setNonDestructiveEmergencyLock(true)
+            if (destructive) {
+                // Delete all credential keys
+                val aliases = keyStore.aliases()
+                val credentialAliases = mutableListOf<String>()
+                while (aliases.hasMoreElements()) {
+                    val alias = aliases.nextElement()
+                    if (alias.startsWith(CREDENTIAL_KEY_PREFIX)) {
+                        credentialAliases.add(alias)
+                    }
+                }
+                credentialAliases.forEach { keyStore.deleteEntry(it) }
+
+                // Delete master key
+                if (keyStore.containsAlias(masterKeyAlias)) {
+                    keyStore.deleteEntry(masterKeyAlias)
                 }
             }
-            credentialAliases.forEach { keyStore.deleteEntry(it) }
 
-            // Delete master key
-            if (keyStore.containsAlias(masterKeyAlias)) {
-                keyStore.deleteEntry(masterKeyAlias)
-            }
-
-            AppLogger.warn(TAG, "EMERGENCY LOCK EXECUTED - All keys destroyed")
+            AppLogger.warn(TAG, "EMERGENCY LOCK EXECUTED - destructive=$destructive")
             true
         } catch (e: Exception) {
             AppLogger.error(TAG, "Emergency lock failed", e)
@@ -325,10 +368,10 @@ class KeyManager private constructor(private val context: Context) {
     }
 
     /**
-     * Check if emergency lock is active (keys destroyed)
+     * Check if emergency lock is active (non-destructive flag or keys destroyed)
      */
     fun isEmergencyLocked(): Boolean {
-        return try {
+        return isNonDestructiveEmergencyLocked() || try {
             !keyStore.containsAlias(masterKeyAlias)
         } catch (e: Exception) {
             true // Assume locked if we can't check

@@ -16,6 +16,7 @@
 
 ## Owner requirements reconciliation — 2026-12-06 (AWST)
 - [ ] P0: define Android Keystore custody and versioned authenticated companion IPC for Verdrone/Ensouled/Cowlmux; support provider-scoped credentials, OAuth refresh/revocation, bounded operations and non-destructive emergency lock. Assess Infisical-style short-lived broker capabilities as a design reference, not a deployment mandate.
+  - Progress (2026-12-11): Non-destructive emergency lock implemented in KeyManager (default mode sets reversible encrypted flag that fail-closes credential ops without destroying keys; destructive wipe remains opt-in). EmergencyLockReceiver updated to use non-destructive by default and adjust notifications. PR in progress.
 - [ ] P0: reconcile DefenderEngine, KeyManager, WorkerGuard, AgentAudit and VaultStore against actual source; implement redacted audit, least privilege, caller/agent binding, replay protection, safe backup/restore and negative tests. Never expose raw secrets to agents or memory.
 - [ ] P1: coordinate portable encrypted Soul Core/.rt3 and proposed .sol compatibility with Transferable Soul Bank; keep identity/memory export consent separate from credentials, reject unauthorized recovery and cross-agent access.
 - [ ] P0: remote GitHub workflow; no persistent phone clone or paid activation. Release requires exact-head tests, Android integration, recovery drill and independent security review.
